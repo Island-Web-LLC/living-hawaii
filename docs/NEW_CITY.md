@@ -40,6 +40,11 @@ Then check what it guessed:
 - **`sea`.** `[south, west, north, east]` of the water you want ships on. Left out, the bounds are used.
 - **`containerShips`.** IMO numbers of container ships on your water. A long cargo ship is already drawn as one when its name is
   a large global carrier's; list the local ones whose names are not.
+- **`ships`.** Adds a ships panel (key B) that lists what is on the water by what it brings or by what it is doing. `operators` names
+  who runs ships, matched by `imo` or `names`; a tug of an operator with `"goods": true` counts as bringing goods. `places` marks
+  where ships tie up, each `{ "kind": "dock" or "mooring", "box": [south, west, north, east] }`.
+  `views` puts camera buttons at the top of the panel, each `[name, { x, z, dist, az, tilt }]`. `"ships": {}` turns the panel on
+  with no local knowledge.
 - **`seasons`.** How leaves and grass follow the year. Left out, trees leaf in spring, turn in October and stand bare in winter, on
   a calendar tuned on Boston. `"south"` is the same calendar six months on, for a temperate city south of the equator.
   `"evergreen"` keeps trees in leaf and grass green all year, for a place without a leafless winter.

@@ -27,6 +27,15 @@ export interface City {
   sea?: [number, number, number, number];
   /** IMO numbers of container ships that the name of a large carrier does not give away: cargo ships listed here are drawn as container ships */
   containerShips?: number[];
+  /** turns on the ships panel: who runs the ships here, and where they tie up */
+  ships?: {
+    /** ships are matched by IMO number or by name. A tug of an operator with `goods` counts as bringing goods; `note` says what it usually tows. */
+    operators?: { name: string; imo?: number[]; names?: string[]; goods?: boolean; note?: string }[];
+    /** dock areas and offshore moorings, as [south, west, north, east] */
+    places?: { kind: 'dock' | 'mooring'; box: [number, number, number, number] }[];
+    /** saved views offered at the top of the panel */
+    views?: [string, Pose][];
+  };
   /** where aircraft are asked for: a point and a radius in nautical miles. Left out, the centre and 40. */
   air?: { lat: number; lon: number; nm: number };
   /** the main airport, for runway use and for telling an arrival from an overflight */
@@ -138,6 +147,12 @@ export function check(c: any, id: string): City {
   if (!c.view?.open || !['x', 'z', 'dist', 'az', 'tilt'].every((k) => typeof c.view.open[k] === 'number')) bad('"view.open" needs x, z, dist, az and tilt');
   const web = (v: unknown) => { try { return typeof v === 'string' && new URL(v).protocol === 'https:'; } catch { return false; } };
   if (c.containerShips !== undefined && !(Array.isArray(c.containerShips) && c.containerShips.every((i: unknown) => Number.isInteger(i) && num(i, 1e6, 9999999)))) bad('"containerShips" is a list of seven-digit IMO numbers');
+  const sh = c.ships, list = (v: unknown, ok: (x: any) => boolean) => v === undefined || (Array.isArray(v) && v.every(ok));
+  if (sh !== undefined && !(sh && typeof sh === 'object'
+    && list(sh.operators, (o) => typeof o?.name === 'string' && !!o.name && list(o.imo, (i) => Number.isInteger(i) && num(i, 1e6, 9999999)) && list(o.names, (n) => typeof n === 'string' && !!n))
+    && list(sh.places, (p) => (p?.kind === 'dock' || p?.kind === 'mooring') && Array.isArray(p.box) && p.box.length === 4 && num(p.box[0], -90, 90) && num(p.box[2], -90, 90) && num(p.box[1], -180, 180) && num(p.box[3], -180, 180) && p.box[0] < p.box[2] && p.box[1] < p.box[3])
+    && list(sh.views, (v) => Array.isArray(v) && typeof v[0] === 'string' && !!v[0] && ['x', 'z', 'dist', 'az', 'tilt'].every((k) => typeof v[1]?.[k] === 'number'))))
+    bad('"ships" takes "operators" (a name, with seven-digit "imo" numbers or "names") and "places" ("dock" or "mooring", with a box of [south, west, north, east]) and "views" (a name with x, z, dist, az and tilt)');
   if (c.units !== undefined && c.units !== 'us' && c.units !== 'metric') bad('"units" is "us" or "metric"');
   if (c.by !== undefined && (typeof c.by?.name !== 'string' || !c.by.name || (c.by.url !== undefined && !web(c.by.url)))) bad('"by" needs a name, and its "url" must be an https address');
   if (c.home !== undefined && !web(c.home)) bad('"home" must be an https address');

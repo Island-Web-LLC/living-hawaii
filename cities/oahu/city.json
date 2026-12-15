@@ -142,5 +142,24 @@
     "standing": "An independent experiment. Not affiliated with or endorsed by any data provider. Not for navigation, safety or travel decisions."
   },
   "containerShips": [9814612, 9814600, 9719056, 9719068, 7907984, 7907996, 9244130, 9268538, 9273686, 9002037, 9273674, 7729461, 9837092, 9837107, 9619684],
+  "ships": {
+    "operators": [
+      { "name": "Matson", "imo": [9814612, 9814600, 9719056, 9719068, 7907984, 7907996, 9244130, 9268538, 9273686, 9002037, 9273674] },
+      { "name": "Pasha", "imo": [7729461, 9837092, 9837107, 9619684] },
+      { "name": "Young Brothers", "names": ["Kapena Jack Young", "Kapena Raymond Alapai", "Kapena Raymond Alapa", "Kapena George Panui", "Kapena Bob Purdy"], "goods": true, "note": "Young Brothers barges usually move goods between the islands. The feed reports the tug, not what it is towing." }
+    ],
+    "places": [
+      { "kind": "dock", "box": [21.28, -157.9, 21.325, -157.84] },
+      { "kind": "dock", "box": [21.3, -158.13, 21.335, -158.095] },
+      { "kind": "dock", "box": [21.33, -157.99, 21.39, -157.93] },
+      { "kind": "mooring", "box": [21.2658, -158.0961, 21.2784, -158.0827] },
+      { "kind": "mooring", "box": [21.2722, -158.0788, 21.2848, -158.0654] }
+    ],
+    "views": [
+      ["Honolulu Harbor", { "x": 10000, "z": 17500, "dist": 5500, "az": 0, "tilt": 48 }],
+      ["Barbers Point", { "x": -13000, "z": 19900, "dist": 19000, "az": 0, "tilt": 62 }],
+      ["Whole island", { "x": 0, "z": 0, "dist": 88000, "az": 0, "tilt": 50 }]
+    ]
+  },
   "seasons": "evergreen"
 }
