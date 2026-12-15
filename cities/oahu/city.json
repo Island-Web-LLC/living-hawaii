@@ -1,0 +1,145 @@
+{
+  "v": 1,
+  "id": "oahu",
+  "name": "Oʻahu",
+  "title": "Living Hawaiʻi",
+  "region": "Oʻahu",
+  "description": "A miniature Oʻahu that runs on the island's open data.",
+  "tz": "Pacific/Honolulu",
+  "center": {
+    "lat": 21.47,
+    "lon": -157.97
+  },
+  "bounds": {
+    "south": 21.1103,
+    "west": -158.3561,
+    "north": 21.8297,
+    "east": -157.5839
+  },
+  "air": {
+    "lat": 21.32,
+    "lon": -157.93,
+    "nm": 40
+  },
+  "airport": {
+    "icao": "PHNL",
+    "iata": "HNL",
+    "name": "Daniel K. Inouye",
+    "lat": 21.3184,
+    "lon": -157.9257,
+    "groundM": 4,
+    "geoidM": 16,
+    "runways": [
+      [
+        "04L",
+        21.318332,
+        -157.923321,
+        "22R",
+        21.3298,
+        -157.906998
+      ],
+      [
+        "04R",
+        21.31389999,
+        -157.927002,
+        "22L",
+        21.3288002,
+        -157.9060059
+      ],
+      [
+        "04W",
+        21.314699172973633,
+        -157.91299438476562,
+        "22W",
+        21.319900512695312,
+        -157.906005859375
+      ],
+      [
+        "08L",
+        21.325245,
+        -157.943378,
+        "26R",
+        21.325199,
+        -157.906998
+      ],
+      [
+        "08R",
+        21.306801,
+        -157.945999,
+        "26L",
+        21.306802,
+        -157.910598
+      ],
+      [
+        "08W",
+        21.311347,
+        -157.916667,
+        "26W",
+        21.311105,
+        -157.901716
+      ]
+    ]
+  },
+  "view": {
+    "open": {
+      "x": 12000,
+      "z": 19000,
+      "dist": 6500,
+      "az": 20,
+      "tilt": 32
+    },
+    "openPhone": {
+      "x": 12000,
+      "z": 19000,
+      "dist": 9000,
+      "az": 20,
+      "tilt": 34
+    }
+  },
+  "places": [
+    [
+      "Honolulu",
+      {
+        "x": 11200,
+        "z": 18100,
+        "dist": 4500,
+        "az": 20,
+        "tilt": 36
+      }
+    ],
+    [
+      "Waikīkī",
+      {
+        "x": 14700,
+        "z": 21400,
+        "dist": 3500,
+        "az": 20,
+        "tilt": 34
+      }
+    ],
+    [
+      "Harbor and HNL",
+      {
+        "x": 6000,
+        "z": 17500,
+        "dist": 9000,
+        "az": 0,
+        "tilt": 42
+      }
+    ],
+    [
+      "Whole island",
+      {
+        "x": 0,
+        "z": 0,
+        "dist": 88000,
+        "az": 0,
+        "tilt": 50
+      }
+    ]
+  ],
+  "text": {
+    "standing": "An independent experiment. Not affiliated with or endorsed by any data provider. Not for navigation, safety or travel decisions."
+  },
+  "seasons": "evergreen"
+}
