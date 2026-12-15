@@ -1,5 +1,5 @@
 import WebSocket from 'ws';
-import { defineAdapter, ts } from '../../core/adapter.ts';
+import { defineAdapter, ts, type AdapterContext } from '../../core/adapter.ts';
 import type { Entity } from '../../../../shared/model.ts';
 import { claim, clean, Fleet, isTransitBoat, SEA, type Fix } from './_ais.ts';
 
@@ -74,6 +74,9 @@ const aishub = defineAdapter({
   },
 });
 
+// One per adapter context, so what a ship has said about itself lasts from one poll to the next and gets saved.
+const fleets = new WeakMap<AdapterContext, Fleet>();
+
 /** Open Waters AIS: a snapshot of every vessel heard by volunteer receivers, coastal authorities and partner networks.
  *  Free for personal use and readable without an account; a personal token (optional) raises the limits. */
 const openwaters = defineAdapter({
@@ -84,7 +87,8 @@ const openwaters = defineAdapter({
     const key = ctx.secret('OPENWATERS_TOKEN');
     const d = await ctx.json(`https://ais.openwaters.io/v1/vessels?bbox=${S},${W},${N},${E}&max_age=60m&kind=vessel`, key ? { headers: { authorization: 'Bearer ' + key } } : undefined);
     if (d?.type !== 'FeatureCollection' || !Array.isArray(d.features)) throw new Error('Open Waters: unexpected response');
-    const fleet = new Fleet('openwaters', ctx), list: Entity[] = [], now = Date.now(), num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
+    const fleet = fleets.get(ctx) ?? new Fleet('openwaters', ctx), list: Entity[] = [], now = Date.now(), num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
+    fleets.set(ctx, fleet);
     for (const f of d.features) {
       const p = f?.properties, c = f?.geometry?.coordinates; if (!p || !Array.isArray(c) || (p.kind && p.kind !== 'vessel')) continue;
       const mmsi = String(p.mmsi ?? f.id ?? '').padStart(9, '0'), t = Math.min(ts(p.seen) ?? 0, now); if (!t) continue;

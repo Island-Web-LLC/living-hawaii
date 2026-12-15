@@ -38,6 +38,8 @@ Then check what it guessed:
   near a border. If you widen the bounds, check the extract still contains them.
 - **`airport.geoidM`.** The geoid height at the airport, in metres. Left at 0, aircraft are drawn a few tens of metres too high or low.
 - **`sea`.** `[south, west, north, east]` of the water you want ships on. Left out, the bounds are used.
+- **`containerShips`.** IMO numbers of container ships on your water. A long cargo ship is already drawn as one when its name is
+  a large global carrier's; list the local ones whose names are not.
 - **`seasons`.** How leaves and grass follow the year. Left out, trees leaf in spring, turn in October and stand bare in winter, on
   a calendar tuned on Boston. `"south"` is the same calendar six months on, for a temperate city south of the equator.
   `"evergreen"` keeps trees in leaf and grass green all year, for a place without a leafless winter.

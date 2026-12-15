@@ -14,6 +14,8 @@ const NAV: Record<number, string> = {
   6: 'Aground', 7: 'Fishing', 8: 'Under sail', 11: 'Towing astern', 12: 'Pushing ahead or towing alongside', 14: 'Distress beacon active',
 };
 const BOXES = /^(MSC|MAERSK|COSCO|EVER |OOCL|CMA CGM|ZIM|ONE |YM |HAPAG|APL |HMM)/;
+/** Container ships a city lists by IMO number: regional carriers whose ship names say nothing. */
+const LISTED = new Set(CITY.containerShips);
 
 /** Ship-and-cargo type (ITU-R M.1371) to the renderer's classes. */
 export function shipClass(s: Static): { class: string; kindName: string } {
@@ -32,7 +34,7 @@ export function shipClass(s: Static): { class: string; kindName: string } {
   if (t === 55) return { class: 'other', kindName: 'Law enforcement vessel' };
   if (t === 58) return { class: 'other', kindName: 'Medical transport' };
   if (t >= 60 && t <= 69) return len >= 150 ? { class: 'cruise', kindName: 'Cruise ship' } : { class: 'passenger', kindName: 'Passenger vessel' };
-  if (t >= 70 && t <= 79) return len >= 130 && BOXES.test(n) ? { class: 'container', kindName: 'Container ship' } : { class: 'cargo', kindName: 'Cargo ship' };
+  if (t >= 70 && t <= 79) return LISTED.has(s.imo ?? 0) || (len >= 130 && BOXES.test(n)) ? { class: 'container', kindName: 'Container ship' } : { class: 'cargo', kindName: 'Cargo ship' };
   if (t >= 80 && t <= 89) return { class: 'tanker', kindName: 'Tanker' };
   return { class: /^(R\/?V|RV) /.test(n) ? 'research' : 'other', kindName: t >= 90 ? 'Vessel' : 'Vessel (type not reported)' };
 }

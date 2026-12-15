@@ -25,6 +25,8 @@ export interface City {
   bounds: { south: number; west: number; north: number; east: number };
   /** where ships are followed: [south, west, north, east]. Left out, the bounds are used. */
   sea?: [number, number, number, number];
+  /** IMO numbers of container ships that the name of a large carrier does not give away: cargo ships listed here are drawn as container ships */
+  containerShips?: number[];
   /** where aircraft are asked for: a point and a radius in nautical miles. Left out, the centre and 40. */
   air?: { lat: number; lon: number; nm: number };
   /** the main airport, for runway use and for telling an arrival from an overflight */
@@ -135,6 +137,7 @@ export function check(c: any, id: string): City {
   try { new Intl.DateTimeFormat('en', { timeZone: c.tz }); } catch { bad(`"tz" is not a time zone name: ${c.tz}`); }
   if (!c.view?.open || !['x', 'z', 'dist', 'az', 'tilt'].every((k) => typeof c.view.open[k] === 'number')) bad('"view.open" needs x, z, dist, az and tilt');
   const web = (v: unknown) => { try { return typeof v === 'string' && new URL(v).protocol === 'https:'; } catch { return false; } };
+  if (c.containerShips !== undefined && !(Array.isArray(c.containerShips) && c.containerShips.every((i: unknown) => Number.isInteger(i) && num(i, 1e6, 9999999)))) bad('"containerShips" is a list of seven-digit IMO numbers');
   if (c.units !== undefined && c.units !== 'us' && c.units !== 'metric') bad('"units" is "us" or "metric"');
   if (c.by !== undefined && (typeof c.by?.name !== 'string' || !c.by.name || (c.by.url !== undefined && !web(c.by.url)))) bad('"by" needs a name, and its "url" must be an https address');
   if (c.home !== undefined && !web(c.home)) bad('"home" must be an https address');
