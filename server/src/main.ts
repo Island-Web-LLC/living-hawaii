@@ -10,6 +10,8 @@ import { installLog } from './core/log.ts';
 import { startWatchdog } from './core/watchdog.ts';
 import { Streams } from './core/stream.ts';
 import { Db } from './core/db.ts';
+import { CityMismatch, isPrivateAddr, ShipLog } from './core/shiplog.ts';
+import { shiplogPage } from './core/shiplog-view.ts';
 import { loadEnv } from './core/env.ts';
 import { cityHelper, loadAdapters, loadRegistry, loadRules, ROOT, tilesCity, tilesDir } from './core/load.ts';
 import type { AdapterContext } from './core/adapter.ts';
@@ -30,6 +32,10 @@ let db: Db | null = null;
 try { db = new Db(join(DATA, 'living.db')); } catch (e) { console.error('history disabled:', e); }
 // History belongs to one place. A data folder first filled by another city is refused, not mixed in.
 { const was = db?.kvGet('city'); if (was && was !== CITY.id) { console.error(`${DATA} holds the history of "${was}", and this is "${CITY.id}". Set DATA_DIR to another folder, or remove this one.`); process.exit(1); } if (db && !was) db.kvSet('city', CITY.id); }
+// Ship draft log: off unless SHIP_LOG=1. Its own file, never pruned.
+let shiplog: ShipLog | null = null;
+if (process.env.SHIP_LOG === '1') try { shiplog = new ShipLog(join(DATA, 'harbor.db'), CITY.id); }
+catch (e) { console.error(e instanceof CityMismatch ? e.message : `ship log disabled: ${e}`); if (e instanceof CityMismatch) process.exit(1); }
 const registry = loadRegistry();
 const skip = (process.env.DISABLE_ADAPTERS ?? '').split(',').filter(Boolean).map((s) => new RegExp(s.trim()));
 const adapters = (await loadAdapters()).filter((a) => !skip.some((r) => r.test(a.id)));
@@ -47,6 +53,7 @@ const timers = [
   setInterval(safe('sweep', () => { store.sweep(); runners.forEach((r) => r.checkStale()); }), 10000),
   setInterval(safe('frame', () => db?.writeFrame(store)), FRAME_MS),
   setInterval(safe('events', () => db?.writeEvents(store, seen)), 60000),
+  setInterval(safe('shiplog', () => { shiplog?.tick(store); }), 60000),
   setInterval(safe('prune', () => db?.prune(FRAME_HOURS, EVENT_DAYS)), 15 * 60e3),
   setInterval(safe('intel', () => intel.tick()), 20000),
 ];
@@ -280,6 +287,13 @@ const server = createServer({ keepAliveTimeout: 65000, headersTimeout: 15000, re
   tally.req++; let u: URL; try { u = new URL(req.url ?? '/', 'http://x'); } catch { res.writeHead(400).end(); return; }
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405).end(); return; }
   const fail = (e: unknown) => { if (e instanceof Busy) return res.headersSent ? void res.destroy() : tooMany(res, 5); tally.err++; console.error(u.pathname, e); if (!res.headersSent) send(req, res, { error: 'internal' }, 500); else res.destroy(); };
+  if (u.pathname === '/admin/shiplog') {
+    // only for the operator: private-network peers, and nobody arriving through a proxy
+    const h = req.headers, ok = process.env.SHIP_LOG_VIEW === '1' && shiplog && isPrivateAddr(req.socket.remoteAddress) && !h['x-forwarded-for'] && !h['cf-connecting-ip'] && !h['forwarded'];
+    if (!ok) { res.writeHead(404).end(); return; }
+    try { const html = shiplogPage(shiplog!, store, u.searchParams); res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'", 'x-content-type-options': 'nosniff' }).end(req.method === 'HEAD' ? undefined : html); } catch (e) { fail(e); }
+    return;
+  }
   if (u.pathname.startsWith('/api/')) api(req, res, u).catch(fail); else try { file(req, res, u); } catch (e) { fail(e); }
 });
 server.maxConnections = +(process.env.MAX_CONNECTIONS ?? 2000); server.on('clientError', (_e, sock) => { if (sock.writable) sock.end('HTTP/1.1 400 Bad Request\r\nconnection: close\r\n\r\n'); });
@@ -294,6 +308,6 @@ let closing = false;
 for (const s of ['SIGINT', 'SIGTERM'] as const) process.on(s, () => {
   if (closing) process.exit(0); closing = true;
   runners.forEach((r) => r.stop()); timers.forEach(clearInterval);
-  safe('final', () => { db?.writeEvents(store, seen); db?.close(); })();
+  safe('final', () => { db?.writeEvents(store, seen); db?.close(); shiplog?.close(); })();
   streams.closeAll(); server.closeIdleConnections(); server.close(() => process.exit(0)); setTimeout(() => process.exit(0), 1500);
 });

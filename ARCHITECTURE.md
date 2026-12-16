@@ -132,6 +132,9 @@ Boston's are made by `cities/boston/bake/fetch_records.py` and `records.py`, the
   request timeouts. History is served in aligned five-minute blocks that a CDN can cache. A watchdog thread restarts a stalled process.
 - **Store** holds the normalized entity, event, env and observation maps, a grid spatial index, and coalesced per-field patches.
 - **History**: a gzipped frame of every moving thing each 15 s (about 100 MB a day), events, env, observations. Limits in `.env`.
+- **Ship log** (`core/shiplog.ts`, opt-in with `SHIP_LOG=1`): once a minute, each live vessel with an MMSI and a draft above zero is compared with its last logged
+  draft and destination; a row goes into `ship_obs` in `data/harbor.db` only on a change or first sight. Never pruned; `meta` holds the city id and a different city is refused.
+  It sees only ships inside the city's AIS box. `SHIP_LOG_VIEW=1` serves a read-only page at `/admin/shiplog` to private-network peers.
 - **Intelligence** (`intel/engine.ts`, with each city's own `rules.ts`): rules run every 20 s and emit short sentences marked *observed*, *correlation* or *inferred*, with
   evidence ids. Baselines are running means kept in SQLite. No LLM is involved.
 - **On demand**: departures for one station and camera or radar images are fetched through a shared cache. The image relay serves only

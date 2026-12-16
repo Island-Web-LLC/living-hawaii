@@ -69,3 +69,39 @@ Point an A record at the server, open ports 80 and 443 (`sudo ufw allow 80,443/t
 
 Crashes restart by themselves, a stalled process is killed and restarted by its watchdog, sources back off and recover on their own, and slow
 sources are restored from disk so a restart neither blanks the city nor re-polls everyone.
+
+## Ship draft log on a Mac mini
+
+Set `SHIP_LOG=1` (and `CITY=oahu`) in `.env`, `npm run build`, restart. Rows go to `data/harbor.db`; the history cannot be re-created, so keep it running and backed up.
+
+1. **Survive restarts.** Save as `~/Library/LaunchAgents/org.living.server.plist` (edit the two paths and the `node`/`npm` location), then `launchctl load ~/Library/LaunchAgents/org.living.server.plist`:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>org.living.server</string>
+  <key>WorkingDirectory</key><string>/path/to/living-hawaii</string>
+  <key>ProgramArguments</key><array><string>/opt/homebrew/bin/npm</string><string>start</string></array>
+  <key>EnvironmentVariables</key><dict><key>PATH</key><string>/opt/homebrew/bin:/usr/bin:/bin</string></dict>
+  <key>RunAtLoad</key><true/><key>KeepAlive</key><true/>
+  <key>StandardOutPath</key><string>/tmp/living.out.log</string><key>StandardErrorPath</key><string>/tmp/living.err.log</string>
+</dict></plist>
+```
+
+2. **Stop it sleeping.** System Settings, Energy: prevent automatic sleeping, and start up automatically after a power failure.
+3. **Back up nightly.** Save as `~/Library/LaunchAgents/org.living.backup.plist` and `launchctl load` it (change the paths; make `~/backups` first):
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>org.living.backup</string>
+  <key>ProgramArguments</key><array><string>/bin/sh</string><string>-c</string>
+    <string>/usr/bin/sqlite3 /path/to/living-hawaii/data/harbor.db ".backup $HOME/backups/harbor-$(date +%F).db"</string></array>
+  <key>StartCalendarInterval</key><dict><key>Hour</key><integer>3</integer><key>Minute</key><integer>15</integer></dict>
+</dict></plist>
+```
+
+4. **Look at it.** With `SHIP_LOG_VIEW=1`, open `http://localhost:8787/admin/shiplog` on the mini, or through an SSH tunnel (`ssh -L 8787:localhost:8787 mini`). It answers 404 to public addresses and to anything arriving through a proxy.
+5. **Analyze elsewhere.** `scp` the backup file to your laptop.
