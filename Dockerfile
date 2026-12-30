@@ -1,5 +1,6 @@
 # syntax=docker/dockerfile:1
-# Application only. The baked city (about 200 MB) is mounted at /app/web/public/city so it survives rebuilds.
+# Default target: the application only. The baked city (about 200 MB) is mounted at /app/web/public/city.
+# Target home-lab (--build-arg CITY=oahu --target home-lab) also bakes in the Oahu map from the "oahu-map" release.
 FROM node:22-slim AS build
 RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
@@ -17,7 +18,7 @@ COPY tests tests
 COPY web web
 RUN npm run build && npm prune --omit=dev
 
-FROM node:22-slim
+FROM node:22-slim AS app
 WORKDIR /app
 ARG CITY=boston
 ENV NODE_ENV=production CITY=$CITY DATA_DIR=data NODE_OPTIONS=--max-old-space-size=640
@@ -34,3 +35,15 @@ EXPOSE 8787
 STOPSIGNAL SIGTERM
 HEALTHCHECK --interval=30s --timeout=5s --start-period=45s --retries=3 CMD ["node", "-e", "fetch('http://127.0.0.1:8787/api/health').then(r=>r.ok?r.json():process.exit(1)).then(h=>process.exit(h.ok?0:1),()=>process.exit(1))"]
 CMD ["node", "--import", "tsx", "server/src/main.ts"]
+
+# The Oahu map, pinned by checksum. For a new map, replace the release file and this checksum together.
+FROM node:22-slim AS map
+ADD --checksum=sha256:5cfd8cc9be5e5374cd6920f715c1bf90fff2a281b1a8d05b29ed7ebfc56fc982 \
+    https://github.com/Island-Web-LLC/living-hawaii/releases/download/oahu-map/living-hawaii-map.tar /map.tar
+RUN mkdir /map && tar -xf /map.tar -C /map city && grep -q '"city":"oahu"' /map/city/meta.json
+
+FROM app AS home-lab
+COPY --from=map --chown=node:node /map/city /app/web/public/city
+
+# Keep the application-only image as the default target.
+FROM app
