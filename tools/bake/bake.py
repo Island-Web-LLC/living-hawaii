@@ -5,7 +5,7 @@ areas.geojson beside it (see docs/NEW_CITY.md).
 
   web/public/city/
     meta.json                     frame constants, tile list, labels, areas
-    height.bin                    int16 (1/16 m) terrain grid
+    height.bin                    int16 (1/q m, q from bake.json, 16 when unset) terrain grid
     g/{x}_{y}.bin                 ground, 1 km
     f/{x}_{y}.bin                 ground, 4 km far LOD
     b/{x}_{y}.bin  m/  l/         buildings: full, mid, far (4 km)
@@ -26,7 +26,8 @@ GEO, OUT = sys.argv[1], sys.argv[2]
 # what only someone local knows, all optional: {"fresh": [names of dammed or fresh water], "dense": [area names], "landmarks": [[regex, style, tint]]}
 BAKE = json.load(open(os.path.join(CITY_DIR, 'bake.json'), encoding='utf8')) if os.path.exists(os.path.join(CITY_DIR, 'bake.json')) else {}
 ONLY = sys.argv[3] if len(sys.argv) > 3 else ''
-Q = 16.0
+# steps per metre in every stored position and height: 16 reaches 2,047 m; a taller island sets "q" in bake.json (7 reaches 4,681 m)
+Q = float(BAKE.get('q', 16))
 for d in 'gfbmlt': os.makedirs(f'{OUT}/{d}', exist_ok=True)
 MAT = {k: i for i, k in enumerate(['land', 'park', 'wood', 'grass', 'pitch', 'cemetery', 'golf', 'beach', 'wetland', 'rock', 'residential', 'commercial', 'industrial', 'campus', 'railyard', 'construction', 'parking', 'plaza', 'aerodrome', 'apron', 'pier', 'seawall', 'track', 'playground', 'scrub', 'reserve', 'pool', 'sidewalk', 'footpath', 'service', 'street', 'avenue', 'highway', 'runway', 'taxiway', 'rail', 'breakwater', 'water', 'deckside', 'busway', 'concourse'])}
 t0 = time.time()
@@ -671,6 +672,6 @@ if __name__ == '__main__':
         if name and c <= 5:
             p = g.interpolate(.5, normalized=True); k = (name, round(p.x / 2500), round(p.y / 2500))
             if k not in st or g.length > st[k][2]: st[k] = (round(p.x), round(p.y), g.length)
-    json.dump(dict(lat0=LAT0, lon0=LON0, mLat=M_LAT, mLon=M_LON, tile=TILE, cell=CELL, gx0=GX0, gn0=GN0, gw=GW, gh=GH, mats=list(MAT), styles=list(STY), tiles=man, hoods=hd, built=time.strftime('%Y-%m-%d'), city=CITY_ID), open(f'{OUT}/meta.json', 'w'), separators=(',', ':'))
+    json.dump(dict(lat0=LAT0, lon0=LON0, mLat=M_LAT, mLon=M_LON, tile=TILE, cell=CELL, gx0=GX0, gn0=GN0, gw=GW, gh=GH, mats=list(MAT), styles=list(STY), tiles=man, hoods=hd, built=time.strftime('%Y-%m-%d'), city=CITY_ID, **({} if Q == 16 else {'q': Q})), open(f'{OUT}/meta.json', 'w'), separators=(',', ':'))
     json.dump(dict(places=places, poi=poi, streets=[[k[0], v[0], v[1]] for k, v in st.items()]), open(f'{OUT}/places.json', 'w'), separators=(',', ':'))
     log('done', dict(tot), {k: len(v) for k, v in man.items()})

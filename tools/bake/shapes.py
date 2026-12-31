@@ -10,14 +10,15 @@ sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from geo import *
 
 GEO, OUT = sys.argv[1:3]
+Q = json.load(open(OUT + '/meta.json')).get('q', 16)
 _h = gzip.open(OUT + '/height.bin.gz').read()
 if _h[:4] == b'LBH2':
     _n = GH * GW
     _z = np.frombuffer(_h, 'u1', _n, 4).astype('i4') | (np.frombuffer(_h, 'u1', _n, 4 + _n).astype('i4') << 8)
     _d = ((_z >> 1) ^ -(_z & 1)).astype('i2').astype('i4')
-    HG = np.cumsum(np.cumsum(_d).astype('i2').astype('i4').reshape(GH, GW), axis=1).astype('i2') / 16
+    HG = np.cumsum(np.cumsum(_d).astype('i2').astype('i4').reshape(GH, GW), axis=1).astype('i2') / Q
 else:
-    HG = np.frombuffer(_h, '<i2').reshape(GH, GW) / 16
+    HG = np.frombuffer(_h, '<i2').reshape(GH, GW) / Q
 
 def height(x, n):
     fx = np.clip((np.asarray(x) - GX0) / CELL, 0, GW - 1.001)
