@@ -1,0 +1,47 @@
+[
+ {
+  "id": "nws-alerts", "name": "Weather, surf and flood alerts", "provider": "NWS Honolulu", "category": "weather",
+  "docs": "https://www.weather.gov/documentation/services-web-api", "endpoint": "https://api.weather.gov/alerts/active", "dataType": "GeoJSON",
+  "coverage": "Oʻahu land zones HIZ006-011, HIZ032-036; waters PHZ113-116", "auth": "none", "pricing": "free", "rateLimit": "not published; polled every minute",
+  "updateFrequency": "as issued", "observedLatency": "0.3 s", "license": "US Government work, public domain", "class": "live", "status": "integrated",
+  "tested": { "at": "2026-12-30", "result": "HTTP 200; High Surf Advisory (Waiʻanae Coast, North Shore) and Small Craft Advisory" },
+  "limitations": "Zone alerts carry no polygon, so they are not placed on the map. Brown Water Advisories come from the state Department of Health, not NWS, and are not in this feed.",
+  "adapter": "cities/oahu/adapters/env/alerts.ts"
+ },
+ {
+  "id": "storm-reports", "name": "Local storm reports", "provider": "NWS Honolulu via Iowa Environmental Mesonet", "category": "weather",
+  "docs": "https://mesonet.agron.iastate.edu/request/gis/lsrs.phtml", "endpoint": "https://mesonet.agron.iastate.edu/geojson/lsr.geojson", "dataType": "GeoJSON",
+  "coverage": "Oʻahu", "auth": "none", "pricing": "free", "rateLimit": "not published; polled every 10 minutes",
+  "updateFrequency": "as reported", "observedLatency": "0.5 s", "license": "US Government work, public domain", "class": "near-real-time", "status": "integrated",
+  "tested": { "at": "2026-12-30", "result": "HTTP 200; no HFO reports in the last day" },
+  "limitations": "Spotter reports are sparse and late; an empty list does not mean no rain.",
+  "adapter": "cities/oahu/adapters/env/alerts.ts"
+ },
+ {
+  "id": "tsunami", "name": "Tsunami messages for Hawaiʻi", "provider": "NOAA Pacific Tsunami Warning Center", "category": "earth",
+  "docs": "https://www.tsunami.gov/", "endpoint": "https://www.tsunami.gov/events/xml/PHEBAtom.xml", "dataType": "Atom + bulletin text",
+  "coverage": "Hawaiʻi", "auth": "none", "pricing": "free", "rateLimit": "not published; polled every 5 minutes",
+  "updateFrequency": "as issued", "observedLatency": "0.2 s", "license": "US Government work, public domain", "class": "live", "status": "integrated",
+  "tested": { "at": "2026-12-30", "result": "HTTP 200; latest message Dec 18, a Guam information statement, so no event" },
+  "limitations": "Event only for messages from the last day whose bulletin names Hawaiʻi. Threat wording is read from the bulletin headline.",
+  "adapter": "cities/oahu/adapters/env/tsunami.ts"
+ },
+ {
+  "id": "tide-honolulu", "name": "Honolulu Harbor tide", "provider": "NOAA CO-OPS", "category": "water",
+  "docs": "https://api.tidesandcurrents.noaa.gov/api/prod/", "endpoint": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter", "dataType": "JSON",
+  "coverage": "Honolulu Harbor, station 1612340", "auth": "none", "pricing": "free", "rateLimit": "not published; polled every 6 minutes",
+  "updateFrequency": "6 minutes", "observedLatency": "0.4 s", "license": "US Government work, public domain", "class": "live", "status": "integrated",
+  "tested": { "at": "2026-12-30", "result": "HTTP 200; 6-minute water levels and high/low predictions" },
+  "limitations": "Levels are relative to mean sea level. CO-OPS returned 504s for every station earlier on Dec 30.",
+  "adapter": "cities/oahu/adapters/sea/ocean.ts"
+ },
+ {
+  "id": "ndbc", "name": "Oʻahu wave buoys", "provider": "NOAA NDBC / CDIP", "category": "water",
+  "docs": "https://www.ndbc.noaa.gov/", "endpoint": "https://www.ndbc.noaa.gov/data/latest_obs/latest_obs.txt", "dataType": "text table",
+  "coverage": "51201 Waimea, 51202 Mōkapu, 51211 Pearl Harbor, 51212 Barbers Point", "auth": "none", "pricing": "free", "rateLimit": "not published; polled every 10 minutes",
+  "updateFrequency": "30 minutes", "observedLatency": "0.4 s", "license": "US Government work, public domain", "class": "live", "status": "integrated",
+  "tested": { "at": "2026-12-30", "result": "HTTP 200; all four buoys reporting waves 1.0-2.0 m" },
+  "limitations": "51207 is not reporting (404) and is left out.",
+  "adapter": "cities/oahu/adapters/sea/ocean.ts"
+ }
+]
