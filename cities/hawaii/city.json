@@ -1,0 +1,292 @@
+{
+  "v": 1,
+  "id": "hawaii",
+  "name": "Hawaiʻi Island",
+  "title": "Living Hawaiʻi",
+  "region": "Hawaiʻi Island",
+  "description": "A miniature Hawaiʻi Island that runs on the island's open data.",
+  "tz": "Pacific/Honolulu",
+  "center": {
+    "lat": 19.59,
+    "lon": -155.43
+  },
+  "bounds": {
+    "south": 18.88,
+    "west": -156.09,
+    "north": 20.29,
+    "east": -154.78
+  },
+  "air": {
+    "lat": 19.59,
+    "lon": -155.43,
+    "nm": 75
+  },
+  "airport": {
+    "icao": "PHKO",
+    "iata": "KOA",
+    "name": "Ellison Onizuka Kona International Airport at Keāhole",
+    "lat": 19.7388,
+    "lon": -156.0456,
+    "groundM": 14,
+    "geoidM": 18,
+    "runways": [
+      [
+        "17",
+        19.753855,
+        -156.044289,
+        "35",
+        19.7237,
+        -156.046997
+      ]
+    ]
+  },
+  "view": {
+    "open": {
+      "x": -59500,
+      "z": -5400,
+      "dist": 6500,
+      "az": 20,
+      "tilt": 32
+    },
+    "openPhone": {
+      "x": -59500,
+      "z": -5400,
+      "dist": 9000,
+      "az": 20,
+      "tilt": 34
+    }
+  },
+  "places": [
+    [
+      "Kailua-Kona",
+      {
+        "x": -59500,
+        "z": -5400,
+        "dist": 5000,
+        "az": 20,
+        "tilt": 34
+      }
+    ],
+    [
+      "Hilo",
+      {
+        "x": 36200,
+        "z": -14400,
+        "dist": 5000,
+        "az": 20,
+        "tilt": 34
+      }
+    ],
+    [
+      "Mauna Kea",
+      {
+        "x": -4000,
+        "z": -25500,
+        "dist": 14000,
+        "az": 200,
+        "tilt": 30
+      }
+    ],
+    [
+      "Mauna Loa",
+      {
+        "x": -18400,
+        "z": 12600,
+        "dist": 18000,
+        "az": 60,
+        "tilt": 30
+      }
+    ],
+    [
+      "Kīlauea",
+      {
+        "x": 15400,
+        "z": 20300,
+        "dist": 8000,
+        "az": 0,
+        "tilt": 34
+      }
+    ],
+    [
+      "Waipiʻo Valley",
+      {
+        "x": -16800,
+        "z": -58300,
+        "dist": 5000,
+        "az": 320,
+        "tilt": 30
+      }
+    ],
+    [
+      "Kawaihae",
+      {
+        "x": -42000,
+        "z": -49200,
+        "dist": 4500,
+        "az": 20,
+        "tilt": 32
+      }
+    ],
+    [
+      "Ka Lae",
+      {
+        "x": -26200,
+        "z": 75200,
+        "dist": 5000,
+        "az": 20,
+        "tilt": 32
+      }
+    ],
+    [
+      "Whole island",
+      {
+        "x": 0,
+        "z": 0,
+        "dist": 200000,
+        "az": 0,
+        "tilt": 50
+      }
+    ]
+  ],
+  "text": {
+    "standing": "An independent experiment. Not affiliated with or endorsed by any data provider. Not for navigation, safety or travel decisions."
+  },
+  "ships": {
+    "operators": [
+      {
+        "name": "Matson",
+        "imo": [
+          9814612,
+          9814600,
+          9719056,
+          9719068,
+          7907984,
+          7907996,
+          9244130,
+          9268538,
+          9273686,
+          9002037,
+          9273674
+        ]
+      },
+      {
+        "name": "Pasha",
+        "imo": [
+          7729461,
+          9837092,
+          9837107,
+          9619684
+        ]
+      },
+      {
+        "name": "Young Brothers",
+        "names": [
+          "Kapena Jack Young",
+          "Kapena Raymond Alapai",
+          "Kapena Raymond Alapa",
+          "Kapena George Panui",
+          "Kapena Bob Purdy"
+        ],
+        "goods": true,
+        "note": "Young Brothers barges usually move goods between the islands. The feed reports the tug, not what it is towing."
+      }
+    ],
+    "places": [
+      {
+        "kind": "dock",
+        "box": [
+          21.28,
+          -157.9,
+          21.325,
+          -157.84
+        ]
+      },
+      {
+        "kind": "dock",
+        "box": [
+          21.3,
+          -158.13,
+          21.335,
+          -158.095
+        ]
+      },
+      {
+        "kind": "dock",
+        "box": [
+          21.33,
+          -157.99,
+          21.39,
+          -157.93
+        ]
+      },
+      {
+        "kind": "mooring",
+        "box": [
+          21.2658,
+          -158.0961,
+          21.2784,
+          -158.0827
+        ]
+      },
+      {
+        "kind": "mooring",
+        "box": [
+          21.2722,
+          -158.0788,
+          21.2848,
+          -158.0654
+        ]
+      }
+    ],
+    "views": [
+      [
+        "Honolulu Harbor",
+        {
+          "x": 10000,
+          "z": 17500,
+          "dist": 5500,
+          "az": 0,
+          "tilt": 48
+        }
+      ],
+      [
+        "Barbers Point",
+        {
+          "x": -13000,
+          "z": 19900,
+          "dist": 19000,
+          "az": 0,
+          "tilt": 62
+        }
+      ],
+      [
+        "Whole island",
+        {
+          "x": 0,
+          "z": 0,
+          "dist": 88000,
+          "az": 0,
+          "tilt": 50
+        }
+      ]
+    ]
+  },
+  "containerShips": [
+    9814612,
+    9814600,
+    9719056,
+    9719068,
+    7907984,
+    7907996,
+    9244130,
+    9268538,
+    9273686,
+    9002037,
+    9273674,
+    7729461,
+    9837092,
+    9837107,
+    9619684
+  ],
+  "seasons": "evergreen"
+}
